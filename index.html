@@ -5,6 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Bihar Exam Hub • बिहार D.El.Ed. सेट-03 (08.06.2023 शिफ्ट-1)</title>
 
+  <!-- Instant High-Priority Preload for Book Cover Image -->
+  <link rel="preload" as="image" href="./cover.jpg" fetchpriority="high" />
+  <script>
+    /* Early cover image handlers so cover.jpg renders immediately before large quiz script parses */
+    window.__coverReady = false;
+    window.__handleCoverLoad = function () {
+      window.__coverReady = true;
+      var main = document.getElementById("coverMainImg");
+      var bg = document.getElementById("coverBackdropImg");
+      var fb = document.getElementById("coverFallbackBox");
+      if (main) {
+        main.classList.remove("hidden", "opacity-0");
+        main.style.opacity = "1";
+      }
+      if (bg && main) {
+        if (!bg.getAttribute("src")) bg.src = main.currentSrc || main.src;
+        bg.classList.remove("hidden", "opacity-0");
+        bg.style.opacity = "0.55";
+      }
+      if (fb) fb.classList.add("hidden");
+      if (typeof state !== "undefined" && state) state.coverLoaded = true;
+    };
+    window.__handleCoverError = function () {
+      window.__coverReady = false;
+      var main = document.getElementById("coverMainImg");
+      var bg = document.getElementById("coverBackdropImg");
+      var fb = document.getElementById("coverFallbackBox");
+      if (main) main.classList.add("hidden");
+      if (bg) bg.classList.add("hidden");
+      if (fb) {
+        fb.classList.remove("hidden", "absolute", "inset-0", "z-0");
+        fb.classList.add("relative", "z-10");
+      }
+      if (typeof state !== "undefined" && state) state.coverLoaded = false;
+    };
+  </script>
+
   <!-- Google Fonts: Noto Sans Devanagari & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -395,6 +432,24 @@
       background: linear-gradient(145deg, #ffffff 0%, #fefce8 100%);
       border: 1.5px solid rgba(217, 119, 6, 0.36);
     }
+
+    /* Zero-Delay Cover Image Paint Styles */
+    #coverMainImg {
+      width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      transition: opacity 0.2s ease;
+    }
+    #coverBackdropImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.1);
+      filter: blur(24px);
+      transition: opacity 0.25s ease;
+    }
   </style>
 </head>
 
@@ -466,19 +521,20 @@
         <!-- Cover Visual Area (1-Tap Fullscreen Zoom) -->
         <div id="coverVisualArea" onclick="openCoverZoom()"
           class="relative w-full min-h-[290px] max-h-[500px] flex items-center justify-center overflow-hidden cursor-zoom-in select-none">
-          <!-- Blurred Ambient Backdrop -->
-          <img id="coverBackdropImg" src="./cover.jpg" alt="" aria-hidden="true"
-            class="hidden absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-55 pointer-events-none" />
+          <!-- Blurred Ambient Backdrop (populated instantly once main cover loads) -->
+          <img id="coverBackdropImg" alt="" aria-hidden="true"
+            class="opacity-0 pointer-events-none" />
 
-          <!-- Real Book Cover Image -->
+          <!-- Real Book Cover Image (Eager + High Fetch Priority, never display:none while loading) -->
           <img id="coverMainImg" src="./cover.jpg" alt="Bihar Exam Hub Book Cover"
-            class="hidden relative z-10 w-full max-h-[500px] object-contain"
-            onload="onCoverLoad()" onerror="onCoverError()" />
+            loading="eager" fetchpriority="high" decoding="async"
+            class="relative z-10 w-full max-h-[500px] object-contain opacity-0"
+            onload="window.__handleCoverLoad()" onerror="window.__handleCoverError()" />
 
           <!-- Auto-Fallback Original Bodhi Tree + Open Book Emblem -->
           <div id="coverFallbackBox"
-            class="relative z-10 w-full px-5 pt-7 pb-6 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#0b1730] via-[#0e1e3c] to-[#081224]">
-            <div class="w-40 h-40 rounded-2xl p-2.5 border-2 border-amber-400/65 bg-gradient-to-br from-amber-500/15 via-slate-900/80 to-amber-600/10 shadow-[0_0_38px_rgba(246,200,81,0.22)] flex items-center justify-center">
+            class="absolute inset-0 z-0 w-full px-5 pt-7 pb-6 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#0b1730] via-[#0e1e3c] to-[#081224]">
+            <div class="w-40 h-40 rounded-2xl p-2.5 border-2 border-amber-400/60 bg-slate-950/45 shadow-[0_0_26px_rgba(246,200,81,0.18)] flex items-center justify-center">
               <svg viewBox="0 0 180 180" class="w-full h-full" aria-label="बोधि वृक्ष एवं खुली पुस्तक प्रतीक">
                 <defs>
                   <linearGradient id="bodhiGold" x1="0" y1="0" x2="1" y2="1">
@@ -520,15 +576,26 @@
             </p>
           </div>
         </div>
+        <script>
+          /* Instant check if preloaded/cached cover.jpg already finished loading */
+          (function () {
+            var img = document.getElementById("coverMainImg");
+            if (img && img.complete) {
+              if (img.naturalWidth > 0) window.__handleCoverLoad();
+              else window.__handleCoverError();
+            }
+          })();
+        </script>
 
-        <!-- Frosted Dark-Glass Student Entry Directly on Cover Card -->
-        <div class="relative z-20 px-3.5 py-3.5 border-t border-amber-300/25"
-          style="background: rgba(7, 15, 31, 0.80); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+        <!-- Frosted Glass Student Entry Panel Directly on Cover Card -->
+        <div class="relative z-20 px-3.5 py-3.5 border-t border-white/15 bg-slate-950/75"
+          style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
           <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="text-[12px] font-extrabold text-amber-300 tracking-wide">✨ परीक्षार्थी प्रविष्टि • नाम एवं जिला</span>
+            <span class="text-[12px] font-extrabold tracking-wide text-amber-300">
+              ✨ परीक्षार्थी प्रविष्टि • नाम एवं जिला
+            </span>
             <span id="liveNameBadge"
-              class="hidden max-w-[140px] truncate px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/45 shadow-[0_0_12px_rgba(56,189,248,0.28)]">
-              🪪 नाम
+              class="hidden max-w-[155px] truncate px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/45 shadow-[0_0_10px_rgba(56,189,248,0.28)]">
             </span>
           </div>
 
@@ -8129,7 +8196,7 @@
       rankEntries: [],
       rankIsLive: false,
       myLock: null,
-      coverLoaded: false,
+      coverLoaded: Boolean(window.__coverReady),
       recallState: {},       // { `${qId}_${idx}`: true }
       confirmCallback: null
     };
@@ -8561,27 +8628,26 @@
     }
 
     function onCoverLoad() {
-      state.coverLoaded = true;
-      document.getElementById("coverMainImg").classList.remove("hidden");
-      document.getElementById("coverBackdropImg").classList.remove("hidden");
-      document.getElementById("coverFallbackBox").classList.add("hidden");
+      window.__handleCoverLoad();
     }
 
     function onCoverError() {
-      state.coverLoaded = false;
-      document.getElementById("coverMainImg").classList.add("hidden");
-      document.getElementById("coverBackdropImg").classList.add("hidden");
-      document.getElementById("coverFallbackBox").classList.remove("hidden");
+      window.__handleCoverError();
     }
 
     function openCoverZoom() {
       SoundEngine.playClick(false);
       const modal = document.getElementById("coverZoomModal");
       const stage = document.getElementById("coverZoomStage");
-      if (state.coverLoaded) {
+      if (state.coverLoaded || window.__coverReady) {
         stage.innerHTML = `<img src="${CONFIG.BOOK_COVER_URL}" alt="Book Cover Fullscreen" class="w-full max-h-[75vh] object-contain rounded-2xl" />`;
       } else {
-        stage.innerHTML = document.getElementById("coverFallbackBox").outerHTML;
+        const fbClone = document.getElementById("coverFallbackBox").cloneNode(true);
+        fbClone.removeAttribute("id");
+        fbClone.classList.remove("hidden", "absolute", "inset-0", "z-0");
+        fbClone.classList.add("relative", "z-10", "rounded-2xl");
+        stage.innerHTML = "";
+        stage.appendChild(fbClone);
       }
       modal.classList.remove("hidden");
     }
